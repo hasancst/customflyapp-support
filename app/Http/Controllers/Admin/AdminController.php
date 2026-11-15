@@ -83,10 +83,23 @@ class AdminController extends Controller
         } catch (\Exception $e) {
             // Ignore if table not found
         }
+
+        $gaClient = app(\App\Inti\GA4Client::class);
+        $gaConfig = $gaClient->getConfig();
+        $gaReport = $gaClient->getSummaryReport(7);
+        $localTotalHits = 0;
+        try {
+            $localTotalHits = DB::table('stat_pengunjung')->count();
+        } catch (\Exception $e) {
+            $localTotalHits = 0;
+        }
         
         return view('admin.dashboard', array_merge($data, [
             'visitorData' => $visitorData,
-            'popularPages' => $popularPages
+            'popularPages' => $popularPages,
+            'gaConfig' => $gaConfig,
+            'gaReport' => $gaReport,
+            'localTotalHits' => $localTotalHits,
         ]));
     }
 

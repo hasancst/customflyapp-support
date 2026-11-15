@@ -12,7 +12,7 @@
 
 <section class="policy-content" style="padding-bottom: 8rem;">
     <div class="container">
-        <div class="glass-card reveal" style="padding: 4rem; line-height: 1.8;">
+        <div class="glass-card reveal" style="display: block; max-width: 900px; margin: 0 auto; padding: 3.5rem; line-height: 1.8;">
             <h2>1. Information We Collect</h2>
             <p>We collect information you provide directly to us when you request a quote, create an account, or communicate with us. This may include your name, email address, phone number, and project details.</p>
 
@@ -31,7 +31,18 @@
 
 @section('styles')
 <style>
-    .policy-content h2 { margin: 2rem 0 1rem; color: var(--primary); font-size: 1.5rem; }
-    .policy-content p { margin-bottom: 1.5rem; color: var(--text-main); }
+    .policy-content .glass-card {
+        position: relative !important;
+        bottom: auto !important;
+        left: auto !important;
+        display: block !important;
+        width: 100%;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(15, 23, 42, 0.72);
+    }
+    .policy-content h2 { margin: 2rem 0 0.75rem; color: var(--primary); font-size: 1.4rem; }
+    .policy-content h2:first-child { margin-top: 0; }
+    .policy-content p { margin-bottom: 1.25rem; color: var(--text-main); }
 </style>
 @endsection

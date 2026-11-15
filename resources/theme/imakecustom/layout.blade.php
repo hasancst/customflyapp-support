@@ -3,17 +3,58 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title', $pengaturan['nama_situs'] ?? 'iMakeCustom')</title>
-    <meta name="description" content="@yield('description', $pengaturan['deskripsi_situs'] ?? 'Premium Bespoke Design & Manufacturing')">
+    @php
+        $rawTitle = html_entity_decode(trim($__env->yieldContent('title')), ENT_QUOTES, 'UTF-8');
+        $rawDesc = html_entity_decode(trim($__env->yieldContent('description')), ENT_QUOTES, 'UTF-8');
+        $seoTitle = $rawTitle ?: (($pengaturan['nama_situs'] ?? 'iMakeCustom') . ' — Shopify Product Personalizer, File Uploader & Custom Options');
+        $seoDesc = $rawDesc ?: ($pengaturan['deskripsi_situs'] ?? 'iMakeCustom builds Customfly, Uploadfly, and Optionfly — Shopify apps for live product personalization, file uploads, and unlimited custom options.');
+        $seoCanonical = trim($__env->yieldContent('canonical')) ?: url()->current();
+        $seoImage = trim($__env->yieldContent('og_image')) ?: (!empty($pengaturan['logo']) ? asset('storage/' . $pengaturan['logo']) : asset('theme/imakecustom/images/og-default.png'));
+    @endphp
+    <title>{{ $seoTitle }}</title>
+    <meta name="description" content="{{ $seoDesc }}">
+    <meta name="robots" content="@yield('robots', 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1')">
+    <link rel="canonical" href="{{ $seoCanonical }}">
+    <link rel="alternate" hreflang="en" href="{{ $seoCanonical }}">
+    <link rel="alternate" hreflang="x-default" href="{{ $seoCanonical }}">
+
+    <!-- Open Graph & Twitter Card -->
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:locale" content="en_US">
+    <meta property="og:site_name" content="{{ $pengaturan['nama_situs'] ?? 'iMakeCustom' }}">
+    <meta property="og:title" content="{{ $seoTitle }}">
+    <meta property="og:description" content="{{ $seoDesc }}">
+    <meta property="og:url" content="{{ $seoCanonical }}">
+    <meta property="og:image" content="{{ $seoImage }}">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $seoTitle }}">
+    <meta name="twitter:description" content="{{ $seoDesc }}">
+    <meta name="twitter:image" content="{{ $seoImage }}">
     
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    </noscript>
     
     <link rel="stylesheet" href="{{ asset('theme/imakecustom/css/style.css') }}?v={{ @filemtime(public_path('theme/imakecustom/css/style.css')) ?: 1 }}">
     
     @yield('styles')
+    @yield('schema')
+    @if(($pengaturan['ga_aktif'] ?? '1') == '1' && !empty($pengaturan['ga_measurement_id']))
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id={{ e($pengaturan['ga_measurement_id']) }}"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+        gtag('config', '{{ e($pengaturan['ga_measurement_id']) }}');
+    </script>
+    @endif
 </head>
 <body>
     <header id="header">
@@ -43,7 +84,7 @@
                 @endforeach
                 <li><a href="/#contact" class="btn-primary">Get Started</a></li>
             </ul>
-            <div class="menu-toggle">
+            <div class="menu-toggle" role="button" tabindex="0" aria-label="Toggle navigation menu">
                 <span></span>
                 <span></span>
                 <span></span>
@@ -89,19 +130,19 @@
                 <h4>Follow Us</h4>
                 <div class="social-icons">
                     @if(!empty($pengaturan['sosmed_linkedin']) && $pengaturan['sosmed_linkedin'] !== '#')
-                        <a href="{{ $pengaturan['sosmed_linkedin'] }}" target="_blank"><i class="fab fa-linkedin-in"></i></a>
+                        <a href="{{ $pengaturan['sosmed_linkedin'] }}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn"><i class="fab fa-linkedin-in" aria-hidden="true"></i></a>
                     @endif
                     @if(!empty($pengaturan['sosmed_twitter']) && $pengaturan['sosmed_twitter'] !== '#')
-                        <a href="{{ $pengaturan['sosmed_twitter'] }}" target="_blank"><i class="fab fa-twitter"></i></a>
+                        <a href="{{ $pengaturan['sosmed_twitter'] }}" target="_blank" rel="noopener noreferrer" aria-label="Twitter"><i class="fab fa-twitter" aria-hidden="true"></i></a>
                     @endif
                     @if(!empty($pengaturan['sosmed_facebook']) && $pengaturan['sosmed_facebook'] !== '#')
-                        <a href="{{ $pengaturan['sosmed_facebook'] }}" target="_blank"><i class="fab fa-facebook-f"></i></a>
+                        <a href="{{ $pengaturan['sosmed_facebook'] }}" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><i class="fab fa-facebook-f" aria-hidden="true"></i></a>
                     @endif
                     @if(!empty($pengaturan['sosmed_instagram']) && $pengaturan['sosmed_instagram'] !== '#')
-                        <a href="{{ $pengaturan['sosmed_instagram'] }}" target="_blank"><i class="fab fa-instagram"></i></a>
+                        <a href="{{ $pengaturan['sosmed_instagram'] }}" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><i class="fab fa-instagram" aria-hidden="true"></i></a>
                     @endif
                     @if(!empty($pengaturan['sosmed_youtube']) && $pengaturan['sosmed_youtube'] !== '#')
-                        <a href="{{ $pengaturan['sosmed_youtube'] }}" target="_blank"><i class="fab fa-youtube"></i></a>
+                        <a href="{{ $pengaturan['sosmed_youtube'] }}" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><i class="fab fa-youtube" aria-hidden="true"></i></a>
                     @endif
                 </div>
             </div>
@@ -150,7 +191,7 @@
         </div>
     </div>
 
-    <script src="{{ asset('theme/imakecustom/js/main.js') }}"></script>
+    <script src="{{ asset('theme/imakecustom/js/main.js') }}" defer></script>
     @yield('scripts')
     
     @if(session('berhasil'))

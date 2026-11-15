@@ -40,10 +40,17 @@ Route::get('/video/{slug}', [PublicController::class, 'detailVideo']);
 Route::get('/portofolio', [PublicController::class, 'portofolio']);
 Route::get('/kontak', [PublicController::class, 'kontak']);
 Route::post('/kontak', [PublicController::class, 'kirimKontak']);
+Route::get('/contact', [PublicController::class, 'kontak']);
+Route::post('/contact', [PublicController::class, 'kirimKontak']);
 Route::get('/tentang-kami', [PublicController::class, 'tentang']);
+Route::get('/about-us', [PublicController::class, 'tentang']);
+Route::get('/about', [PublicController::class, 'tentang']);
 Route::get('/redaksi', [PublicController::class, 'redaksi']);
 Route::get('/kebijakan', [PublicController::class, 'kebijakan']);
+Route::get('/privacy-policy', [PublicController::class, 'kebijakan']);
 Route::get('/syarat', [PublicController::class, 'syarat']);
+Route::get('/terms-agreement', [PublicController::class, 'syarat']);
+Route::get('/terms-of-service', [PublicController::class, 'syarat']);
 
 Route::prefix('admin')->middleware('auth')->group(function () {
     Route::get('/', [AdminController::class, 'dashboard']);
@@ -92,4 +99,53 @@ Route::prefix('admin')->middleware('auth')->group(function () {
         Route::post('/hapus/{id}', [App\Http\Controllers\ClientController::class, 'destroy']);
         Route::post('/{id}/extend-trial', [App\Http\Controllers\ClientController::class, 'extendTrial']);
     });
+});
+
+// SEO Sitemap
+Route::get('/sitemap.xml', function () {
+    $urls = [
+        ['loc' => url('/'), 'changefreq' => 'daily', 'priority' => '1.0'],
+        ['loc' => url('/about-us'), 'changefreq' => 'monthly', 'priority' => '0.8'],
+        ['loc' => url('/portofolio'), 'changefreq' => 'weekly', 'priority' => '0.8'],
+        ['loc' => url('/blog'), 'changefreq' => 'daily', 'priority' => '0.8'],
+        ['loc' => url('/contact'), 'changefreq' => 'monthly', 'priority' => '0.7'],
+        ['loc' => url('/privacy-policy'), 'changefreq' => 'yearly', 'priority' => '0.4'],
+        ['loc' => url('/terms-agreement'), 'changefreq' => 'yearly', 'priority' => '0.4'],
+    ];
+
+    try {
+        $posts = Illuminate\Support\Facades\DB::table('berita')
+            ->where('status', 'publish')
+            ->orderByDesc('updated_at')
+            ->limit(200)
+            ->get(['slug', 'kategori', 'updated_at', 'created_at']);
+
+        foreach ($posts as $post) {
+            $lastmod = $post->updated_at ?? $post->created_at ?? null;
+            $urls[] = [
+                'loc' => url('/berita/' . ($post->kategori ?: 'blog') . '/' . $post->slug),
+                'lastmod' => $lastmod ? date('Y-m-d', strtotime($lastmod)) : null,
+                'changefreq' => 'weekly',
+                'priority' => '0.7',
+            ];
+        }
+    } catch (\Throwable $e) {
+        // Fallback to static core URLs if table unavailable
+    }
+
+    $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
+    $xml .= '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
+    foreach ($urls as $u) {
+        $xml .= "  <url>\n";
+        $xml .= '    <loc>' . e($u['loc']) . "</loc>\n";
+        if (!empty($u['lastmod'])) {
+            $xml .= '    <lastmod>' . e($u['lastmod']) . "</lastmod>\n";
+        }
+        $xml .= '    <changefreq>' . e($u['changefreq']) . "</changefreq>\n";
+        $xml .= '    <priority>' . e($u['priority']) . "</priority>\n";
+        $xml .= "  </url>\n";
+    }
+    $xml .= '</urlset>';
+
+    return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
 });

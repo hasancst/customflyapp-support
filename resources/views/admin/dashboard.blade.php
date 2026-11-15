@@ -42,6 +42,76 @@
         </div>
     </div>
 
+    <!-- Google Analytics 4 (GA4) Integration Card -->
+    <div class="card" style="margin-bottom: 30px;">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+            <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="width: 42px; height: 42px; border-radius: 10px; background: #fff7ed; color: #ea580c; display: flex; align-items: center; justify-content: center; font-size: 1.2rem;">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <div>
+                    <h3 style="margin: 0; font-size: 1.1rem;">Google Analytics 4 (GA4)</h3>
+                    <p style="margin: 2px 0 0; font-size: 0.85rem; color: var(--text-muted);">
+                        Measurement ID: <strong>{{ $gaConfig['measurement_id'] ?: '-' }}</strong>
+                        &bull; Stream ID: <strong>{{ $gaConfig['stream_id'] ?: '-' }}</strong>
+                    </p>
+                </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                @if(!empty($gaConfig['tracking_ready']))
+                    <span class="badge" style="background: #dcfce7; color: #166534; padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 0.8rem;">
+                        <i class="fas fa-check-circle"></i> Tracking Aktif
+                    </span>
+                @else
+                    <span class="badge" style="background: #fee2e2; color: #991b1b; padding: 6px 12px; border-radius: 999px; font-weight: 600; font-size: 0.8rem;">
+                        <i class="fas fa-times-circle"></i> Tracking Nonaktif
+                    </span>
+                @endif
+                <a href="https://analytics.google.com/" target="_blank" rel="noopener" class="btn btn-sm" style="background: #f1f5f9; color: #334155;">
+                    <i class="fas fa-external-link-alt"></i> Buka GA4
+                </a>
+                <a href="/admin/pengaturan" class="btn btn-sm">
+                    <i class="fas fa-cog"></i> Pengaturan
+                </a>
+            </div>
+        </div>
+
+        @if(!empty($gaReport['connected']))
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px;">
+                <div style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Active Users (7 Hari)</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ number_format($gaReport['activeUsers'] ?? 0) }}</div>
+                </div>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Sessions (7 Hari)</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ number_format($gaReport['sessions'] ?? 0) }}</div>
+                </div>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Page Views (7 Hari)</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ number_format($gaReport['pageViews'] ?? 0) }}</div>
+                </div>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Avg. Session (detik)</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ $gaReport['avgSessionDuration'] ?? 0 }}s</div>
+                </div>
+            </div>
+        @else
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 15px; align-items: center;">
+                <div style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Total Hits Tercatat (Lokal)</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ number_format($localTotalHits ?? 0) }}</div>
+                </div>
+                <div style="background: #f8fafc; padding: 15px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                    <div style="font-size: 0.8rem; color: var(--text-muted);">Negara Pengunjung</div>
+                    <div style="font-size: 1.5rem; font-weight: 700; margin-top: 4px;">{{ is_array($visitorData ?? null) ? count($visitorData) : 0 }}</div>
+                </div>
+                <div style="background: #fffbeb; padding: 14px 16px; border-radius: 10px; border: 1px solid #fde68a; font-size: 0.85rem; color: #92400e;">
+                    <i class="fas fa-info-circle"></i> {{ $gaReport['reason'] ?? 'Lengkapi Property ID & Service Account JSON di Pengaturan → Google Analytics untuk menampilkan metrik live GA4 di sini.' }}
+                </div>
+            </div>
+        @endif
+    </div>
+
     <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 30px; margin-bottom: 30px;">
         <div class="card" style="grid-column: span 3;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">

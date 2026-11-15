@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 Halaman Tidak Ditemukan - Rumah Koalisi</title>
+    <title>404 Page Not Found - iMakeCustom</title>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <style>
@@ -192,11 +192,11 @@
         </div>
 
         <h1>404</h1>
-        <h2>Halaman Hilang!</h2>
-        <p>Sepertinya rumah yang Anda cari belum dibangun atau sudah berpindah lokasi.</p>
+        <h2>Page Not Found</h2>
+        <p>Sorry, the page you are looking for does not exist or has been moved.</p>
 
         <a href="/" class="btn">
-            <i class="fas fa-home"></i> Kembali ke Beranda
+            <i class="fas fa-home"></i> Back to Home
         </a>
     </div>
 

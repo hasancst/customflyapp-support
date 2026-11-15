@@ -46,6 +46,7 @@
         <div class="tab-item" onclick="switchTab('keamanan')">Keamanan</div>
         <div class="tab-item" onclick="switchTab('backup')">Backup DB</div>
         <div class="tab-item" onclick="switchTab('pemeliharaan')">Pemeliharaan</div>
+        <div class="tab-item" onclick="switchTab('analytics')">Google Analytics</div>
     </div>
 
     <form action="/admin/pengaturan" method="POST" enctype="multipart/form-data">
@@ -459,6 +460,52 @@
                     </p>
                 </div>
                 @endif
+            </div>
+        </div>
+
+        <!-- Tab Google Analytics -->
+        <div id="analytics" class="tab-content">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 30px;">
+                <div>
+                    <h3 style="border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px;">Google Analytics 4 (GA4)</h3>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Status Pelacakan GA4</label>
+                        <select name="ga_aktif" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;">
+                            <option value="1" {{ ($pengaturan['ga_aktif'] ?? '1') == '1' ? 'selected' : '' }}>Aktif (Inject gtag.js di Frontend)</option>
+                            <option value="0" {{ ($pengaturan['ga_aktif'] ?? '1') == '0' ? 'selected' : '' }}>Nonaktif</option>
+                        </select>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Measurement ID</label>
+                        <input type="text" name="ga_measurement_id" value="{{ $pengaturan['ga_measurement_id'] ?? '' }}" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="Contoh: G-N1C09WCSJX">
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Digunakan oleh script <code>gtag.js</code> pada seluruh halaman publik.</p>
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Stream ID</label>
+                        <input type="text" name="ga_stream_id" value="{{ $pengaturan['ga_stream_id'] ?? '' }}" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="Contoh: 16023247098">
+                    </div>
+                </div>
+
+                <div>
+                    <h3 style="border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-bottom: 20px;">GA4 Data API (Opsional untuk Metrik Live Dashboard)</h3>
+                    <div style="background: #f0f9ff; border-left: 4px solid #0284c7; padding: 12px 15px; border-radius: 8px; margin-bottom: 20px; font-size: 0.85rem; color: #0369a1;">
+                        Isi <strong>Property ID</strong> &amp; <strong>Service Account JSON</strong> jika ingin menarik metrik Active Users, Sessions, dan Pageviews langsung dari Google Analytics Data API v1beta ke Dashboard Admin.
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">GA4 Property ID</label>
+                        <input type="text" name="ga_property_id" value="{{ $pengaturan['ga_property_id'] ?? '' }}" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px;" placeholder="Contoh: 456789123">
+                    </div>
+
+                    <div style="margin-bottom: 20px;">
+                        <label style="display: block; margin-bottom: 8px; font-weight: 600;">Service Account JSON</label>
+                        <textarea name="ga_service_account_json" rows="5" style="width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: monospace; font-size: 0.8rem;" placeholder='{"type": "service_account", "project_id": "...", "private_key": "...", "client_email": "..."}'>{{ $pengaturan['ga_service_account_json'] ?? '' }}</textarea>
+                        <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 5px;">Pastikan email Service Account diberi akses <em>Viewer</em> pada Property GA4 Anda.</p>
+                    </div>
+                </div>
             </div>
         </div>
 

@@ -1,6 +1,71 @@
 @extends('tema::layout')
 
-@section('title', $pengaturan['nama_situs'] ?? 'iMakeCustom | Premium Bespoke Solutions')
+@section('title', 'iMakeCustom — Shopify Product Personalizer, File Uploader & Custom Options')
+
+@section('schema')
+@php
+    $orgSchema = [
+        '@context' => 'https://schema.org',
+        '@graph' => [
+            [
+                '@type' => 'Organization',
+                '@id' => url('/') . '#organization',
+                'name' => 'iMakeCustom',
+                'url' => url('/'),
+                'areaServed' => ['US', 'CA', 'GB', 'EU', 'AU'],
+                'description' => 'Shopify app studio building Customfly, Uploadfly, and Optionfly for custom product personalization across the US, Europe, and worldwide.',
+            ],
+            [
+                '@type' => 'WebSite',
+                '@id' => url('/') . '#website',
+                'url' => url('/'),
+                'name' => 'iMakeCustom',
+                'inLanguage' => 'en',
+                'publisher' => ['@id' => url('/') . '#organization'],
+            ],
+            [
+                '@type' => 'SoftwareApplication',
+                'name' => 'Customfly — Live Product Personalizer',
+                'applicationCategory' => 'BusinessApplication',
+                'operatingSystem' => 'Web / Shopify',
+                'publisher' => ['@id' => url('/') . '#organization'],
+            ],
+            [
+                '@type' => 'SoftwareApplication',
+                'name' => 'Uploadfly — Shopify File Uploader',
+                'applicationCategory' => 'BusinessApplication',
+                'operatingSystem' => 'Web / Shopify',
+                'publisher' => ['@id' => url('/') . '#organization'],
+            ],
+            [
+                '@type' => 'SoftwareApplication',
+                'name' => 'Optionfly — Unlimited Product Options & Swatches',
+                'applicationCategory' => 'BusinessApplication',
+                'operatingSystem' => 'Web / Shopify',
+                'publisher' => ['@id' => url('/') . '#organization'],
+            ],
+        ],
+    ];
+    if (isset($faqs) && $faqs->isNotEmpty()) {
+        $faqEntities = [];
+        foreach ($faqs as $faq) {
+            $faqEntities[] = [
+                '@type' => 'Question',
+                'name' => strip_tags($faq->pertanyaan),
+                'acceptedAnswer' => [
+                    '@type' => 'Answer',
+                    'text' => trim(strip_tags($faq->jawaban)),
+                ],
+            ];
+        }
+        $orgSchema['@graph'][] = [
+            '@type' => 'FAQPage',
+            'mainEntity' => $faqEntities,
+        ];
+    }
+@endphp
+<script type="application/ld+json">{!! json_encode($orgSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endsection
 
 @section('styles')
 <style>
@@ -645,7 +710,11 @@
     <section id="avea-showcase" class="avea-slider-section">
         <div class="container">
             <div class="avea-header reveal">
-                <h2 class="section-title" style="margin-bottom: 0;">{!! $sliderTitle !!}</h2>
+                @if(empty($showHeroSlider))
+                    <h1 class="section-title" style="margin-bottom: 0;">{!! $sliderTitle !!}</h1>
+                @else
+                    <h2 class="section-title" style="margin-bottom: 0;">{!! $sliderTitle !!}</h2>
+                @endif
                 @if($sliderDesc !== '')
                 <p>{{ $sliderDesc }}</p>
                 @endif
@@ -661,15 +730,19 @@
             <div class="avea-stage" id="aveaStage">
                 <div class="avea-track" id="aveaTrack">
                     @foreach($aveaItems as $idx => $item)
+                    @php
+                        $itemImg = \App\Inti\MediaHelper::webpUrl($item['gambar']);
+                        [$itemW, $itemH] = \App\Inti\MediaHelper::dimensions($itemImg);
+                    @endphp
                     <div class="avea-card"
                          data-index="{{ $idx }}"
                          data-title="{{ $item['judul'] }}"
                          data-desc="{{ $item['deskripsi'] }}"
                          data-cat="{{ $item['kategori'] }}"
-                         data-img="{{ $item['gambar'] }}"
+                         data-img="{{ $itemImg }}"
                          data-url="{{ $item['url'] }}">
                         <div class="avea-card-media">
-                            <img src="{{ $item['gambar'] }}" alt="{{ $item['judul'] }}" loading="lazy">
+                            <img src="{{ $itemImg }}" alt="{{ $item['judul'] }}" @if($itemW && $itemH) width="{{ $itemW }}" height="{{ $itemH }}" @endif @if($idx === 0) fetchpriority="high" @else loading="lazy" @endif decoding="async">
                             <span class="avea-card-badge">{{ $item['kategori'] }}</span>
                             <span class="avea-open-pill"><i class="fas fa-expand"></i> Open</span>
                         </div>
@@ -747,8 +820,12 @@
                         </a>
                     </div>
                     <div class="suite-image-col">
+                        @php
+                            $suiteImg = \App\Inti\MediaHelper::webpUrl($suite['image']);
+                            [$suiteW, $suiteH] = \App\Inti\MediaHelper::dimensions($suiteImg);
+                        @endphp
                         <div class="suite-image-frame">
-                            <img src="{{ $suite['image'] }}" alt="{{ $suite['title'] }}" loading="lazy">
+                            <img src="{{ $suiteImg }}" alt="{{ $suite['title'] }}" @if($suiteW && $suiteH) width="{{ $suiteW }}" height="{{ $suiteH }}" @endif loading="lazy" decoding="async">
                         </div>
                     </div>
                 </div>
