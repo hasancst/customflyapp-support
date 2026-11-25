@@ -27,6 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
             '/admin/*',
         ]);
         $middleware->trustProxies(at: '*');
+        $middleware->append(\App\Http\Middleware\SecurityHeaders::class);
         $middleware->alias([
             'cek_izin' => \App\Http\Middleware\CekIzin::class,
             'shopify_bridge' => \App\Http\Middleware\VerifyShopifyHmac::class,

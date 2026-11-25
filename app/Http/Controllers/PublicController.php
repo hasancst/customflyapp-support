@@ -61,15 +61,14 @@ class PublicController extends Controller
         $popQuery = Berita::with(['kategoris', 'tags']);
         
         if (!empty($orderedSlugs)) {
-            $slugsStr = "'" . implode("','", $orderedSlugs) . "'";
             $orderBy = "CASE ";
+            $bindings = [];
             foreach ($slugViews as $slug => $view) {
-                // Sanitize slug
-                $slugSanitized = str_replace("'", "''", $slug); 
-                $orderBy .= "WHEN slug = '$slugSanitized' THEN $view ";
+                $orderBy .= "WHEN slug = ? THEN " . (int) $view . " ";
+                $bindings[] = (string) $slug;
             }
             $orderBy .= "ELSE 0 END DESC";
-            $popQuery->orderByRaw($orderBy);
+            $popQuery->orderByRaw($orderBy, $bindings);
         }
 
         $beritaPopulerBulanIni = $popQuery->latest()->limit(10)->get();
